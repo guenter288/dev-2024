@@ -194,6 +194,13 @@ sequence. For example, a string push followed by Trace and End produces
 `trace("hello");`. This is a reconstruction, so the original spelling,
 whitespace and comments are unknown.
 
+Frame numbers in a fixed `ActionGotoFrame` record start at zero. For
+example, frame index 6 appears as `gotoAndStop(7);`. A separate `play();`
+stays on the next line. A stack destination in `ActionGotoFrame2` already
+uses the ActionScript value. Its play flag selects `gotoAndPlay` or
+`gotoAndStop`. A nonzero scene offset, a numeric label in `ActionGoToLabel`
+or a label containing a target path stops reconstruction.
+
 The reader handles timeline commands, literal and constant pool pushes,
 variables, member access, common expressions and trace calls. It can also
 recover named functions with parameters, returns, forward conditionals,
@@ -316,6 +323,16 @@ write or indexed read, a temporary such as `saved22` preserves it. The
 number identifies the update's byte offset in the method. For
 `items[i++]`, a separate temporary holds the collection before the
 increment, even when a call supplies the collection.
+The same order matters with a counter stored on an object. In
+`items[other.pos++]`, the listing evaluates `items` first, updates
+`other.pos` once and uses the saved index for the read. The register
+that supplies the index must match the one saved by the update.
+
+An update such as `load().count++` can reuse a single receiver for the
+read and the write. A temporary such as `receiver4` keeps the result of
+`load()` in the branch or loop body where the call occurs. When
+the loop test needs the receiver on every pass, the listing places the
+lookup and exit check inside `while (true)`.
 
 A field or indexed update can also duplicate a value before copying it to
 a fresh register. For example, a getter in `return item.n++` must run only
@@ -388,13 +405,21 @@ The reader follows forward boolean and comparison branches, paired jumps
 around an alternate arm and back edges to the start of a condition.
 It can also recover a `while` loop that begins with a jump to the test
 below the body. The conditional branch must jump back to the label
-immediately after that initial jump. Inside this loop, forward branches
-can form nested conditions, alternatives and conditional expressions.
+immediately after that initial jump. Either arm of an `if`/`else` can
+contain such a loop. Its test and the complete branch back to the label
+must fit inside the same arm. Inside the loop, forward branches can form
+nested conditions, alternatives and conditional expressions.
 Each branch must finish by the start of the test. A jump past the test
 or into a second loop prevents reconstruction.
 For a branch that jumps when `x >= 5` is false, the fallthrough arm reads
 `if ((x >= 5))`. Keeping the original comparison preserves its behavior
 when either operand is `NaN`.
+
+Some compilers turn a group of string case labels into equality tests
+that jump to one body. If the last comparison skips that body on a
+mismatch, the listing joins the tests with `||` in their original order.
+The first match skips the remaining tests. Each test must leave an
+empty stack, with no statements between comparisons.
 
 A pair of branches that each leave one value can form a conditional
 expression, such as `trace((flag ? "ok" : "no"));`. Neither arm may emit
@@ -411,6 +436,8 @@ The other path appears after the guard. The reader can skip an unreachable
 jump ending that arm when it leads to the end of an enclosing arm, a final
 void return or the method end. A jump can also reach the enclosing arm's
 own exit jump when that jump follows another return or throw.
+A single `returnvoid` immediately after the method's final `returnvalue`
+or `throw` adds no statement to the listing.
 A property deletion such as `return delete (items)[key];` keeps its
 Boolean result. A discarded call or deletion still appears as a statement.
 Other discarded expressions appear as `void (expression);` to preserve

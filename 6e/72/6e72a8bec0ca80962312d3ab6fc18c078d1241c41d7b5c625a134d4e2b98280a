@@ -88,6 +88,8 @@
 
 - Refresh saved MCP registrations with `rea setup` after Nix has collected the old REA package and runtime.
 
+- Keep MCP working after removing a local Nix build link by saving the verified store paths when running `./result/bin/rea setup`.
+
 - Suggest the existing JVM class, SQLite, EVTX and Python bytecode readers when artifact inspection finds those files in a directory. [#22057](https://github.com/morluto/rea/issues/22057). Thanks @Zarl-prog.
 
 - Avoid adding leading zeros when a list count or query total loses a digit. [#22902](https://github.com/morluto/rea/pull/22902). Thanks @Plastic-time.
@@ -109,6 +111,8 @@
 - Keep ActionScript 1 and 2 local declarations separate from later assignments when the bytecode supplies no initial value. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Recover increments, decrements and counted loops in ActionScript 1 and 2 listings. [#3614](https://github.com/morluto/rea/issues/3614).
+
+- Recover ActionScript 1 and 2 timeline navigation to fixed frames, labels and computed destinations. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Read inferred ActionScript for supported AVM1 timeline, variable and expression sequences while keeping the original script extractable. [#3614](https://github.com/morluto/rea/issues/3614).
 
@@ -152,6 +156,8 @@
 - Retain nested and wildcard ActionScript 3 Vector types in fields, signatures and casts. Show runtime type application in method bodies. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Resolve unambiguous ActionScript 3 multinames in method signatures and property lookups. [#3614](https://github.com/morluto/rea/issues/3614).
+
+- Preserve a single receiver lookup across an ActionScript 3 field read and write, including updates inside branches and loops. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Read supported ActionScript 3 chained assignments, field updates and indexed updates that return the assigned or previous value without repeating a getter. [#3614](https://github.com/morluto/rea/issues/3614).
 
@@ -213,13 +219,13 @@
 
 - Read nested array and object literals in ActionScript 1 and 2 listings. [#3614](https://github.com/morluto/rea/issues/3614).
 
-- Recover ActionScript 3 switch tables with returning arms, including shared case labels. [#3614](https://github.com/morluto/rea/issues/3614).
+- Recover ActionScript 3 switch tables with returning arms and grouped string cases that compare several labels before a shared body. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Read ActionScript 3 property deletions, including computed keys and the returned Boolean. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Keep explicit throws, nested exits and discarded calls in ActionScript 3 method listings. [#3614](https://github.com/morluto/rea/issues/3614).
 
-- Recover early returns and paired return values in conditional ActionScript 3 methods. [#3614](https://github.com/morluto/rea/issues/3614).
+- Recover early returns and paired return values in ActionScript 3 methods, including those with a final unreachable `returnvoid`. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Recover switches with strict comparisons, shared labels and a common exit in ActionScript 1 and 2. [#3614](https://github.com/morluto/rea/issues/3614).
 
@@ -289,13 +295,13 @@
 
 - Read ActionScript 3 range checks that branch on a failed comparison, preserving how they handle `NaN`. [#3614](https://github.com/morluto/rea/issues/3614).
 
-- Read ActionScript 3 loops that jump to a condition below the loop body, including nested conditions and conditional values inside the loop. [#3614](https://github.com/morluto/rea/issues/3614).
+- Read ActionScript 3 loops that jump to a condition below the loop body, including loops in either arm of an `if`/`else` and conditional statements and values inside the loop. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Recover conditional values inside ActionScript 3 calls, assignments and expressions. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Recover ActionScript 3 conditionals, alternate branches and simple loops in SWF method listings. Preserve the original ABC when branch targets or stack state prevent reconstruction. [#3614](https://github.com/morluto/rea/issues/3614).
 
-- Preserve the original value of ActionScript 3 integer locals across a post-increment or post-decrement, including indexed reads such as `items[i++]`. [#3614](https://github.com/morluto/rea/issues/3614).
+- Preserve the original value of ActionScript 3 integer locals and fields across a post-increment or post-decrement, including indexed reads such as `items[i++]` and `items[other.pos++]`. [#3614](https://github.com/morluto/rea/issues/3614).
 
 - Track local variables, assignments and integer updates in ActionScript 3 methods. [#3614](https://github.com/morluto/rea/issues/3614).
 
